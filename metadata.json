@@ -1,0 +1,8 @@
+{
+  "name": "Remix: GeoStrat Analyst",
+  "description": "Advanced geopolitical analysis platform for international relations strategists, featuring real-time intelligence, media analysis, and predictive modeling.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

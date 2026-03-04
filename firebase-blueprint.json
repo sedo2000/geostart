@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Analysis": {
+      "title": "Geopolitical Analysis",
+      "description": "A stored geopolitical analysis report or chat session.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner user ID" },
+        "title": { "type": "string", "description": "Title of the analysis" },
+        "content": { "type": "string", "description": "Markdown content of the analysis" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "type": { "type": "string", "enum": ["report", "chat"], "description": "Type of entry" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Related topics" }
+      },
+      "required": ["uid", "title", "content", "createdAt", "type"]
+    },
+    "MediaAsset": {
+      "title": "Media Asset",
+      "description": "A generated or analyzed media item (image, video, audio).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner user ID" },
+        "assetUrl": { "type": "string", "description": "URL to the asset" },
+        "prompt": { "type": "string", "description": "Prompt used to generate/edit" },
+        "type": { "type": "string", "enum": ["image", "video", "audio"], "description": "Asset type" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "assetUrl", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/analyses/{analysisId}": {
+      "schema": "Analysis",
+      "description": "Collection of geopolitical analyses and chat logs."
+    },
+    "/media/{mediaId}": {
+      "schema": "MediaAsset",
+      "description": "Collection of generated or analyzed media assets."
+    }
+  }
+}

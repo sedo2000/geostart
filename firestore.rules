@@ -1,0 +1,99 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: analyses
+// Document ID: auto-generated
+// Fields:
+//   - uid: string (required) - Owner user ID
+//   - title: string (required) - Title of the analysis
+//   - content: string (required) - Markdown content
+//   - createdAt: string (required, ISO 8601) - Creation timestamp
+//   - type: string (required, enum: report, chat) - Entry type
+//   - tags: list (optional, strings) - Related topics
+//
+// Collection: media
+// Document ID: auto-generated
+// Fields:
+//   - uid: string (required) - Owner user ID
+//   - assetUrl: string (required) - URL to the asset
+//   - prompt: string (optional) - Prompt used
+//   - type: string (required, enum: image, video, audio) - Asset type
+//   - createdAt: string (required, ISO 8601) - Creation timestamp
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+    
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+    
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidAnalysis(data) {
+      return data.uid is string &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.content is string && data.content.size() < 50000 &&
+             data.type in ['report', 'chat'] &&
+             isValidDateString(data.createdAt);
+    }
+
+    function isValidMedia(data) {
+      return data.uid is string &&
+             data.assetUrl is string && data.assetUrl.size() < 2000 &&
+             data.type in ['image', 'video', 'audio'] &&
+             isValidDateString(data.createdAt);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /analyses/{analysisId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidAnalysis(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidAnalysis(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+
+    match /media/{mediaId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidMedia(request.resource.data) && uidUnchanged();
+      allow update: if isDocOwner() && isValidMedia(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner();
+    }
+  }
+}
